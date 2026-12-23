@@ -103,11 +103,9 @@ Extension for `mdast-util-from-markdown` that can be passed in `mdastExtensions`
 | --- | --- | --- |
 | `mdxTolerantLiteral` | `a << b`, `a <= b` | text, merged into the adjacent text: `a << b` is one text node |
 | `mdxTolerantVoidText` | `a<br>b` | `mdxJsxTextElement`, named `br` or `hr` |
-| `mdxTolerantVoidFlow` | `<hr>` alone on its line | `mdxJsxFlowElement`, named `br` or `hr` |
+| `mdxTolerantVoidFlow` | `<hr>`, `<br> <hr>`, a line of tags | `mdxJsxFlowElement`, named `br` or `hr` |
 
-The elements have no attributes and no children. They are exactly what MDX makes for `<br />` and `<hr />`, so the next utilities and plugins see no difference: `<br>` is the same as `<br />` and `a<br>b` is the same as `a<br />b`.
-
-There is one difference in the tree, for more tags alone on a line: `<br> <br>` is a paragraph with two text elements, while MDX makes two flow elements of `<br /> <br />`. With `@mdx-js/mdx` there is no difference, since it turns a paragraph that has only JSX and whitespace into flow elements before the remark plugins run.
+The elements have no attributes and no children. They are exactly what MDX makes for `<br />` and `<hr />`, so the next utilities and plugins see no difference: `<br>` is the same as `<br />`, `a<br>b` is the same as `a<br />b`, and a line `<br> <hr>` is the same as `<br /> <hr />`, two flow elements, also right after a line of a paragraph.
 
 ## Notes
 

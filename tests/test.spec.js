@@ -91,11 +91,19 @@ test("unclosed `<br>` and `<hr>`", async function (t) {
     assert.deepEqual(mdx("<br>\ntext"), root(flowElement("br"), paragraph(text("text"))));
   });
 
-  await t.test("should be a text element with more on its line", function () {
+  await t.test("should be flow elements in a line of tags", function () {
+    assert.deepEqual(mdx("<br> <hr>"), root(flowElement("br"), flowElement("hr")));
+    assert.deepEqual(
+      mdx("x  \n  <br>   <hr>  "),
+      root(paragraph(text("x")), flowElement("br"), flowElement("hr")),
+    );
+  });
+
+  await t.test("should be a text element with text on its line", function () {
     assert.deepEqual(mdx("a<br>b"), root(paragraph(text("a"), textElement("br"), text("b"))));
     assert.deepEqual(
-      mdx("<br> <hr>"),
-      root(paragraph(textElement("br"), text(" "), textElement("hr"))),
+      mdx("<br> <hr> text"),
+      root(paragraph(textElement("br"), text(" "), textElement("hr"), text(" text"))),
     );
   });
 
@@ -105,19 +113,12 @@ test("unclosed `<br>` and `<hr>`", async function (t) {
       ["<hr>", "<hr />"],
       ["a<br>b", "a<br />b"],
       ["a <br> <hr> b", "a <br /> <hr /> b"],
+      ["<br> <br>", "<br /> <br />"],
+      ["x\n<br> <hr>", "x\n<br /> <hr />"],
+      ["<br> <Comp />", "<br /> <Comp />"],
     ]) {
       assert.deepEqual(mdx(value), mdx(selfClosing), value);
     }
-  });
-
-  await t.test("should be text elements for more tags alone on a line", function () {
-    // MDX makes flow elements of `<br /> <br />`; `@mdx-js/mdx` unravels such a
-    // paragraph (only JSX and whitespace) into the same flow elements later
-    assert.deepEqual(
-      mdx("<br> <br>"),
-      root(paragraph(textElement("br"), text(" "), textElement("br"))),
-    );
-    assert.deepEqual(mdx("<br /> <br />"), root(flowElement("br"), flowElement("br")));
   });
 
   await t.test("should have the position of the tag", function () {

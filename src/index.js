@@ -15,7 +15,7 @@
  * | --------------------- | ------------- | ------------------------------------- |
  * | `mdxTolerantLiteral`  | `<<`, `<`     | text, merged into the adjacent text   |
  * | `mdxTolerantVoidText` | `a <br> b`    | `mdxJsxTextElement`, `br` or `hr`     |
- * | `mdxTolerantVoidFlow` | `<hr>` alone  | `mdxJsxFlowElement`, `br` or `hr`     |
+ * | `mdxTolerantVoidFlow` | `<br> <hr>`   | `mdxJsxFlowElement`, `br` or `hr`     |
  *
  * The elements have no attributes and no children, they are exactly what
  * mdast-util-mdx-jsx makes for `<br />` and `<hr />`, so the rest of the

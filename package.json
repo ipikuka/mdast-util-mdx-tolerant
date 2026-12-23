@@ -1,0 +1,83 @@
+{
+  "name": "mdast-util-mdx-tolerant",
+  "version": "0.0.0",
+  "description": "mdast utility to turn the tolerated MDX tokens into text and JSX element nodes",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "rimraf dist && tsc --build tsconfig.build.json && tsd && type-coverage",
+    "format": "npm run prettier && npm run lint",
+    "prettier": "prettier --write .",
+    "lint": "eslint .",
+    "test": "node --test tests/*.spec.js",
+    "test-coverage": "c8 --100 --reporter lcov --reporter text npm run test",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run format && npm run test-coverage"
+  },
+  "files": [
+    "dist/",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ipikuka/mdast-util-mdx-tolerant.git"
+  },
+  "keywords": [
+    "mdast",
+    "mdast-util",
+    "unist",
+    "util",
+    "utility",
+    "markdown",
+    "mdx",
+    "jsx",
+    "tolerant",
+    "less-than",
+    "br",
+    "hr"
+  ],
+  "author": "ipikuka <talatkuyuk@gmail.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/ipikuka/mdast-util-mdx-tolerant#readme",
+  "bugs": {
+    "url": "https://github.com/ipikuka/mdast-util-mdx-tolerant/issues"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "c8": "^12.0.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-prettier": "^5.5.7",
+    "globals": "^17.15.0",
+    "mdast-util-mdx": "^3.0.0",
+    "mdast-util-mdx-jsx": "^3.2.2",
+    "micromark-extension-mdx-tolerant": "^1.0.0",
+    "micromark-extension-mdxjs": "^3.0.0",
+    "prettier": "^3.10.1",
+    "rimraf": "^6.1.4",
+    "tsd": "^0.33.0",
+    "type-coverage": "^2.31.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "unist-util-remove-position": "^5.0.0"
+  },
+  "dependencies": {
+    "mdast-util-from-markdown": "^2.1.0"
+  },
+  "typeCoverage": {
+    "atLeast": 100,
+    "detail": true,
+    "strict": true
+  },
+  "sideEffects": false
+}

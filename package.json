@@ -1,6 +1,6 @@
 {
   "name": "mdast-util-mdx-tolerant",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "mdast utility to turn the tolerated MDX tokens into text and JSX element nodes",
   "type": "module",
   "main": "./dist/index.js",

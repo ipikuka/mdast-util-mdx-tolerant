@@ -4,6 +4,15 @@
  */
 
 /**
+ * @typedef Options
+ *   Configuration.
+ * @property {boolean | undefined} [keepBracesInImageAlt=false]
+ *   Whether to keep the curly braces of the MDX expressions in the alt of an
+ *   image: `![{a.b}](c)` has the alt `{a.b}` as in markdown, instead of `a.b`
+ *   (default: `false`).
+ */
+
+/**
  * mdast-util-mdx-tolerant
  * =======================
  *
@@ -20,6 +29,11 @@
  * The elements have no attributes and no children, they are exactly what
  * mdast-util-mdx-jsx makes for `<br />` and `<hr />`, so the rest of the
  * pipeline (remark-rehype, recma) sees no difference.
+ *
+ * Optionally, it keeps the curly braces of the expressions in the alt of an
+ * image. The alt is a string, made of the `value` of the nodes in it, and the
+ * `value` of an expression is without its braces. So the braces are put back
+ * just before that, while the expressions are still nodes.
  */
 
 /**
@@ -34,16 +48,37 @@ function voidName(token) {
 }
 
 /**
+ * Put the braces of the expressions back, in the content of an image.
+ *
+ * `{{a}}` is an expression whose value is `{a}`. It has braces in the alt
+ * already, so it is left as it is.
+ *
+ * @param {object} object
+ * @returns {undefined}
+ */
+function keepBraces(object) {
+  const node = /** @type {{type?: string, value?: string, children?: object[]}} */ (object);
+
+  if (node.type === "mdxTextExpression" && !/^\s*\{[^]*\}\s*$/.test(String(node.value))) {
+    node.value = `{${node.value}}`;
+  }
+
+  node.children?.forEach(keepBraces);
+}
+
+/**
  * Create an extension for `mdast-util-from-markdown` to turn the tokens of
  * `micromark-extension-mdx-tolerant` into mdast nodes.
  *
  * Use it with the MDX extension (`mdast-util-mdx` or `mdast-util-mdx-jsx`).
  *
+ * @param {Options} [options]
+ *   Configuration (optional).
  * @returns {Extension}
  *   Extension for `mdast-util-from-markdown` that can be passed in
  *   `mdastExtensions`.
  */
-export function mdxTolerantFromMarkdown() {
+export function mdxTolerantFromMarkdown(options) {
   return {
     enter: {
       // handled like any text data, so `a << b` is a single text node
@@ -83,6 +118,15 @@ export function mdxTolerantFromMarkdown() {
       mdxTolerantVoidFlow(token) {
         this.exit(token);
       },
+      ...(options?.keepBracesInImageAlt && {
+        // the `]` of a link or an image (and the `[`, when there is no content yet);
+        // the content is on the top of the stack, and what it belongs to is below
+        labelMarker() {
+          const [parent, content] = this.stack.slice(-2);
+
+          if (parent.type === "image") keepBraces(content);
+        },
+      }),
     },
   };
 }

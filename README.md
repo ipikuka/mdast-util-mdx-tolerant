@@ -24,6 +24,8 @@ In MDX, every `<` starts JSX. So `a << b`, `a <= b`, `a<-b` or `I <3 you` throw 
 
 You may need to use **`mdast-util-mdx-tolerant`** when you use `mdast-util-from-markdown` directly, together with `micromark-extension-mdx-tolerant`. If you use remark or `@mdx-js/mdx`, use [`remark-mdx-tolerant`][remark-mdx-tolerant] instead, which includes both.
 
+It can also keep the curly braces in the alt of an image, `![{a.b}](c)`, which MDX removes; see [`keepBracesInImageAlt`](#options).
+
 ## Install
 
 This package is [ESM only][esm].
@@ -87,15 +89,34 @@ This package exports the identifier [**`mdxTolerantFromMarkdown`**][api-mdxToler
 
 ### `mdxTolerantFromMarkdown`
 
-**`mdxTolerantFromMarkdown()`**
+**`mdxTolerantFromMarkdown(options?)`**
 
 Creates an extension for `mdast-util-from-markdown` to turn the tokens of `micromark-extension-mdx-tolerant` into nodes.
 
 Use it with the MDX extension ([`mdast-util-mdx`][mdast-util-mdx] or [`mdast-util-mdx-jsx`][mdast-util-mdx-jsx]).
 
+###### Parameters
+
+- `options` ([`Options`](#options), optional)
+
 ###### Returns
 
 Extension for `mdast-util-from-markdown` that can be passed in `mdastExtensions` ([`Extension`][from-markdown-extension]).
+
+### `Options`
+
+- `keepBracesInImageAlt` (`boolean`, default: `false`) — keep the curly braces of the MDX expressions in the alt of an image.
+
+The alt of an image is a string, so an expression in it is not evaluated in MDX, but its braces are lost. With this option, the alt is the same as in markdown, so a later plugin can find the expression, like [`recma-mdx-interpolate`][recma-mdx-interpolate]:
+
+| Input | `alt` in MDX | `alt` with the option |
+| --- | --- | --- |
+| `![{a}](x.png)` | `a` | `{a}` |
+| `![{a.b.c}](x.png)` | `a.b.c` | `{a.b.c}` |
+| `![logo of {a.b}](x.png)` | `logo of a.b` | `logo of {a.b}` |
+| `![{{a}}](x.png)` | `{a}` | `{a}`, it has braces already |
+
+The expressions in the other places, like the text of a link, are not changed. What is not an expression, like `![{two words}](x.png)`, is still an error of MDX.
 
 ## Syntax tree
 
@@ -214,6 +235,7 @@ I also build low-level utilities and plugins for the Unified ecosystem that can 
 [mdast-util-mdx]: https://github.com/syntax-tree/mdast-util-mdx
 [mdast-util-mdx-jsx]: https://github.com/syntax-tree/mdast-util-mdx-jsx
 [micromark-extension-mdx-tolerant]: https://www.npmjs.com/package/micromark-extension-mdx-tolerant
+[recma-mdx-interpolate]: https://www.npmjs.com/package/recma-mdx-interpolate
 [remark-mdx-tolerant]: https://www.npmjs.com/package/remark-mdx-tolerant
 [api-mdxTolerantFromMarkdown]: #mdxtolerantfrommarkdown
 
